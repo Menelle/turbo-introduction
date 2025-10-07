@@ -1,0 +1,23 @@
+<%# locals: (content:, id: nil) %>
+
+<%= content_tag :div,
+  id: local_assigns.fetch(:id, "drawer"),
+  class: "ml-auto bg-white shadow-border-xs max-w-[708px] h-full w-full focus-visible:outline-hidden max-h-none",
+  data: {
+    action: "keydown.esc->drawer#close click@window->drawer#clickOutside",
+    drawer_id_param: "drawer-toggle"
+  } do %>
+
+  <%= turbo_frame_tag :drawer_content, class: "flex flex-col h-full" do %>
+
+    <%= yield :head %>
+
+    <div class="flex-1 overflow-y-auto">
+      <%= content %>
+    </div>
+
+    <%= yield :footer %>
+
+  <% end %>
+
+<% end %>

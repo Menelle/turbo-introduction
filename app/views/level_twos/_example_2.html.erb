@@ -1,0 +1,30 @@
+<section class="mt-8">
+  <h2 class="font-bold uppercase">Exemple 2</h2>
+  <small class="uppercase">Outside wrapper&nbsp;<%= SecureRandom.hex(4)%></small><br />
+
+  <%= form_with url: example_2_level_twos_url, scope: :message, method: :post, class: "mt-4" do |form| %>
+    <%= form.text_field :body %>
+    <%= form.submit "Create", class: "bg-yellow-400 px-3 py-2 rounded-sm" %>
+  <% end %>
+
+  <div class="w-full grid grid-cols-5 mt-4">
+    <div class="col-span-4">
+      <%= turbo_frame_tag :messages_wrapper, class: "block min-h-[100px] w-full bg-yellow-100 p-2 [&>div:nth-child(n+6)]:hidden" do %>
+
+        <% Message.order(id: :desc).first(5).each do |message| %>
+          <%= render partial: 'level_twos/message', locals: { message: message } %>
+        <% end %>
+
+        <br />
+        <small class="uppercase">Inside wrapper&nbsp;<%= SecureRandom.hex(4)%></small><br />
+      <% end %>
+    </div>
+
+    <div>
+      <%= turbo_frame_tag :messages_counter, class: "flex items-center size-16 w-full min-w-16 min-h-16 text-center justify-center text-4xl block min-h-[100px] w-full bg-orange-100 p-2" do %>
+        [<%= Message.all.count %>]
+      <% end %>
+    </div>
+  </div>
+
+</section>

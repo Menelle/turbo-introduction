@@ -1,0 +1,5 @@
+Not rendered content with Turbo call
+<!-- This won't be rendered -->
+<%= turbo_frame_tag :levels_wrapper, class: "block min-h-[100px] w-full bg-yellow-100 p-2 mt-4" do %>
+  <%= render partial: "field_number" %>
+<% end %>

@@ -1,0 +1,38 @@
+
+<section class="w-full mt-8">
+  <h2 class="font-bold uppercase">Exemple 2</h2>
+  <small class="uppercase">Outside wrapper&nbsp;<%= SecureRandom.hex(4)%></small><br />
+
+  <div class="w-full flex space-x-4 mt-4">
+    <%= tag.turbo_frame(SecureRandom.hex(2), class: "demo_counter px-3 py-2 bg-yellow-100") %>
+    <%= tag.turbo_frame(SecureRandom.hex(2), class: "demo_counter px-2 py-2 bg-orange-100") %>
+    <%= tag.turbo_frame(SecureRandom.hex(2), class: "demo_counter px-2 py-2 bg-red-100") %>
+  </div>
+
+
+  <%= button_to example_2_level_threes_url, class: "bg-yellow-400 px-3 py-2 rounded-sm mt-4" do %>
+    Update counters
+  <% end %>
+
+  <div class="text-sm mt-4">
+    <details>
+      <summary>Show Files used for this example</summary>
+
+      <div class="w-full">
+        <%= code_decorate('erb') do %>
+          # Rails Helper: Turbo Stream tags builders
+          app/helpers/turbo_streams/counter_helper.rb
+
+          # Rails Controller: Use custom tags
+          app/controllers/level_threes_controller.rb#example_1
+
+          # Rails View: layout with turbo frames
+          app/views/layouts/col_1_1.html.erb
+          app/views/level_threes/_example_2.html.erb
+
+        <% end %>
+      </div>
+
+    </details>
+  </div>
+</section>

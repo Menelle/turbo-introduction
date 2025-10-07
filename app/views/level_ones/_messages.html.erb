@@ -1,0 +1,15 @@
+<%= turbo_frame_tag :messages_wrapper, class: "block min-h-[100px] w-full bg-yellow-100 p-2" do %>
+  <small class="uppercase">Inside wrapper&nbsp;<%= SecureRandom.hex(4)%></small><br />
+
+  <%= form_with url: example_2_level_ones_url, scope: :message, method: :post, class: "mt-4" do |form| %>
+    <%= form.text_field :body %>
+    <%= form.submit "Create", class: "bg-yellow-400 px-3 py-2 rounded-sm" %>
+  <% end %>
+
+  <div class="[&>div:nth-child(n+6)]:hidden">
+    <% Message.order(id: :desc).first(5).each do |message| %>
+      <div><%= message.id %>:<%= message.body %></div>
+    <% end %>
+  </div><br />
+  Count: <%= Message.all.size %>
+<% end %>

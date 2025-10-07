@@ -1,0 +1,56 @@
+<% content_for(:menu) do %>
+  <nav class="px-4">
+    <h1 class="font-bold uppercase">Menu</h1><br>
+    <ul>
+      <li><%= link_to "Level 1: turbo frames - Basic", level_ones_url %></li>
+      <li><%= link_to "Level 2: turbo streams", level_twos_url %></li>
+      <li><%= link_to "Level 3: turbo streams - Advanced", level_threes_url %></li>
+      <li><%= link_to "Level 4: turbo broadcast & others (Pending)", level_fours_url %></li>
+    </ul>
+  </nav>
+<% end %>
+
+<h1 class="text-2xl">Turbo Introduction</h1>
+<section class="mt-8">
+  <p>
+    <h2 class="font-bold uppercase">Reminder</h2>
+    <b>Hotwire</b> stands for <b>HTML Over The Wire</b>.<br />
+    It's an umbrella term for an approach to building modern web applications.<br /><br />
+    <b>Hotwire</b> = Turbo + Stimulus + Strada (opt., for native)<br />
+    <b>Turbo</b> = Drive + Frame + Streams + Native
+  </p>
+</section>
+
+<section class="mt-16">
+  <p class="mt-16">
+    <h2 class="font-bold uppercase">Purpose</h2>
+    The core philosophy of Hotwire is to send HTML from the server instead of JSON,
+    reducing the need for heavy client-side JavaScript frameworks.
+    This lets you build reactive, fast web applications while writing mostly server-side code.
+  </p>
+
+  <p class="mt-8">
+    By sending HTML over the wire, you can build interactive applications alike JavaScript SPAs with less the complexity and better maintability.
+  </p>
+</section>
+
+
+<section class="mt-16">
+  <p>
+    Hotwire is shipped with Ruby on Rails since v7.0.0 / 2021<br />
+    The turbo-rails gem is in the 2.x series<br />
+    which corresponds to Turbo 8 (the underlying JavaScript framework)
+  </p>
+</section>
+
+<section class="mt-8">
+  <p>
+    <h2>References:</h2>
+    <%= link_to "Hotwire", hotwire_url, target: "_blank", class: "underline" %>
+    <%= link_to "Turbo handbook", turbo_handbook_url, target: "_blank", class: "underline" %>
+    <%= link_to "Stimulus handbook", stimulus_handbook_url, target: "_blank", class: "underline" %>
+    <%= link_to "Turbo Rails gem", turbo_rails_gem_url, target: "_blank", class: "underline" %>
+    <%= link_to "Campfire repo", campfire_url, target: "_blank", class: "underline" %>
+
+  </p>
+</section>

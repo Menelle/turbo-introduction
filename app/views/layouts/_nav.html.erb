@@ -1,0 +1,13 @@
+<%# locals: (theme: :light) %>
+
+<nav class="grid-main-wrapper h-nav-main bg-white text-black md:border-b border-gray-200">
+  <div class="grid-main nav-main">
+    <div class="md:col-span-3 lg:col-span-6 flex items-center space-x-4">
+      <%= link_to "HOME", root_url %>
+    </div>
+
+    <ol class="md:col-span-3 lg:col-span-6 items-center justify-end space-x-6">
+      <li><%= yield(:title) if content_for?(:title) %></li>
+    </ol>
+  </div>
+</nav>

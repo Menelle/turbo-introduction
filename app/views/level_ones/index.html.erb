@@ -1,0 +1,123 @@
+<% content_for :title, "Level 1: Turbo frames" %>
+<% content_for(:example_1){ render partial: 'level_ones/example_1' } %>
+<% content_for(:example_2){ render partial: 'level_ones/example_2' } %>
+
+<section id="head" class="mt-8">
+  <h1 class="text-2xl">Level 1: Turbo frames</h1>
+
+  <p class="mt-8">
+    Turbo Frames let you scope updates to specific parts of the page.<br />
+    When you wrap content in a < turbo-frame>, only that frame gets updated when navigation happens within it.
+    Turbo looks for a matching frame ID in the response and swaps just that content.
+  </p>
+
+</section>
+
+<section id="gotchas" class="mt-16">
+  <h2 class="font-bold uppercase">Gotchas</h2>
+  <ul class="list-disc space-y-1">
+    <li>The view has the same name as the controller#action</li>
+    <li>The content in the target view file is encapsulated between <code class="text-sm text-gray-500"><%%= turbo_frame_tag {id} do %>{your content}<%% end %></code></li>
+    <li>
+      A destination :target can be set on turbo frame tag. The same turbo frame id must exist inside the View replacement
+      <%= code_decorate('ruby') do %>
+        <!-- trigger view -->
+        <%%= turbo_frame_tag :levels_wrapper, target: :other_wrapper do %>
+          <!-- original content -->
+          <%%= link_to target_url %>
+        <%% end %>
+
+        <!-- replacement view target.html.erb -->
+        <%%= turbo_frame_tag :other_wrapper do %>
+          <!-- replacement content -->
+        <%% end %>
+
+      <% end %>
+    </li>
+    <li>Countent outside turbo frame tag is ignored on Turbo request</li>
+    <li>Forms inside frames submit via Turbo by default (can be deactivated)</li>
+    <li>Links uses Turbo Drive by default (can be deactivated)</li>
+  </ul>
+</section>
+
+<section id="limitations" class="mt-16">
+  <h2 class="font-bold uppercase">Limitations</h2>
+  <ul class="list-disc space-y-1">
+    <li>Only one view</li>
+    <li>The view name must match exactly the controller action name</li>
+    <li>The turbo frame ID must match exactly between source and target views</li>
+    <li>If no matching frame is found in the response, 'Content Missing' is loaded</li>
+  </ul>
+</section>
+
+<section id="morphing" class="mt-16">
+  <p class="mt-4">
+  <h2 class="font-bold uppercase">NOTABENE: Morphing vs. Replace:</h2>
+
+  By default, Turbo replaces the entire < body> when navigating, which can cause:
+  <ul class="list-disc">
+    <li>Loss of scroll position</li>
+    <li>Flickering/jarring transitions</li>
+    <li>Loss of in-progress animations or ephemeral UI states</li>
+  </ul><br />
+
+  With morphing, Turbo uses the idiomorph algorithm to intelligently update only the parts of the DOM that actually changed, similar to how React works.
+  <br /><br />
+
+  When Turbo performs a page refresh:
+    <ul class="list-disc">
+    <li>method: :morph - Use morphing to update the page instead of replacing it entirely</li>
+    <li>scroll: :preserve - Keep the current scroll position during the refresh</li>
+  </ul>
+</p>
+</section>
+
+<section id="howto" class="mt-16">
+  <h2 class="font-bold uppercase">Elements</h2>
+
+  <ol class="list-decimal space-y-8">
+    <li>
+      <h3>Controller</h3>
+      <%= code_decorate('ruby') do %>
+        class LevelOnesController < ApplicationController
+          # NOTE: in recent versions, Rails does it automatically
+          layout -> { turbo_frame_request? ? false : "col_1_1" }
+          ...
+        end
+      <% end %>
+    </li>
+
+    <li>
+      <h3>Layout</h3>
+      <%= code_decorate('erb') do %>
+        <head>
+          ...
+          <%%%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+        </head>
+      <% end %>
+    </li>
+
+    <li>
+      <h3>View</h3>
+      <%= code_decorate('erb') do %>
+        <!-- a turbo frame wrapping the area expected to be swapped with fresh content -->
+        <%%= turbo_frame :wrapper do %>
+          ...
+          <!-- a clickable element generating a turbo request -->
+          <%%= link_to "Click me", destination_url %>
+          ...
+        <%% end %>
+      <% end %>
+    </li>
+
+    <li>
+      <h3>View (replacement)</h3>
+      <%= code_decorate('erb') do %>
+        <!-- a matching turbo frame tag wrapping the content to swap in -->
+        <%%= turbo_frame :wrapper do %>
+          <!-- place the replacement content here -->
+        <%% end %>
+      <% end %>
+    </li>
+  </ol>
+</section>

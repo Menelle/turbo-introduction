@@ -1,0 +1,68 @@
+<h2 class="font-bold uppercase">Exemple 1</h2>
+<small class="uppercase">Outside wrapper&nbsp;<%= SecureRandom.hex(4)%></small><br />
+<%= button_to example_1_level_twos_url, class: "bg-yellow-400 px-3 py-2 rounded-sm mt-4" do %>
+  Refresh
+<% end %>
+
+<section class="mt-4">
+  <div class="w-full flex space-x-4">
+  <%= turbo_frame_tag :wrapper_1, class: "block min-h-[100px] w-full bg-yellow-100 p-2" do %>
+    <small class="uppercase">Inside wrapper 1<br />
+    <%= SecureRandom.hex(4)%></small><br />
+  <% end %>
+
+  <%= turbo_frame_tag :wrapper_2, class: "block min-h-[100px] w-full bg-orange-100 p-2" do %>
+    <small class="uppercase">Inside wrapper 2<br />
+    <%= SecureRandom.hex(4)%></small><br />
+  <% end %>
+  </div>
+
+  <div class="text-sm mt-4">
+    <details>
+      <summary>Show Files used for this example</summary>
+
+      <div class="w-full">
+        <%= code_decorate('erb') do %>
+          <%%# View: app/views/level_twos/_example.html.erb %>
+
+          <!-- WRAPPERS -->
+          <%%= turbo_frame_tag :wrapper_1 %>...<%% end %>
+          <%%= turbo_frame_tag :wrapper_2 %>...<%% end %>
+
+          <!-- TRIGGER -->
+          <%%= button_to level_twos_url do %>Refresh<%% end %>
+        <% end %><br />
+
+          <%= code_decorate('ruby') do %>
+            # Controller: app/controllers/level_twos_controller.rb#create
+
+            def create
+              ...
+              respond_to do |format|
+                # TURBO RESPONSE
+                format.turbo_stream do
+                  render turbo_stream: [
+                  turbo_stream.update(:wrapper_1, partial: "level_twos/level_two", locals: { id: 1 }),
+                  turbo_stream.update(:wrapper_2, partial: "level_twos/level_two", locals: { id: 2 })
+                ]
+                end
+              end
+            end
+        <% end %><br />
+
+        <%= code_decorate('erb') do %>
+          <%%# View: app/views/level_twos/_level_two.html.erb %>
+
+          <!-- CONTENT TO SWAP IN -->
+          <div>
+            <small class="uppercase">Inside wrapper <%%= id %><br />
+            <%%= SecureRandom.hex(4)%></small><br />
+          </div>
+
+        <% end %>
+      </div>
+
+    </details>
+
+  </div>
+</section>

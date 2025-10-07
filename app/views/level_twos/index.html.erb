@@ -1,0 +1,108 @@
+<% content_for :title, "Level 2: Turbo streams" %>
+<% content_for(:example_1){ render partial: 'level_twos/example_1' } %>
+<% content_for(:example_2){ render partial: 'level_twos/example_2' } %>
+
+<section id="head" class="mt-8">
+  <h1 class="text-2xl">Level 2: Turbo streams</h1>
+
+  <p class="mt-8">
+    Turbo Streams enable real-time updates by sending small snippets of HTML that describe one of the 8 specific DOM operations:<br /><br />
+    <b>append, prepend, replace, update, remove, before, after, and refresh.</b><br /><br />
+    These can be delivered over WebSockets, Server-Sent Events, or in response to form submissions.
+    This level demonstrates the server sent event.
+  </p>
+</section>
+
+<section id="gotchas" class="mt-16">
+  <h2 class="font-bold uppercase">Gotchas</h2>
+  <ul class="list-disc space-y-1">
+    <li>Use when multiple sections of the dom have to be swapped</li>
+    <li>All renderable object are accepted (string, partial, view component, etc.)</li>
+    <li>When using partial, no need to wrap the content inside a turbo stream helper</li>
+    <li>
+      Turbo_stream actions can be extracted inside a view <code class="text-sm text-gray-500">{controller_action}.turbo_stream.erb</code ><br />
+      The content in the target view file is encapsulated between <code class="text-sm text-gray-500"><%%= turbo_stream.{action} {turbo frame id} do %>{your content}<%% end %></code><br />
+      You can set multiple turbo_stream actions blocks with different targets attributes inside the view <code class="text-sm text-gray-500">{action}.turbo_stream.erb</code>
+    </li>
+    <li>Use css to hide older items inside a collection with defined items count</li>
+    <li>Be careful to handle HTML requests and possible if user refresh the page on error</li>
+    <li>Combine the <code class="text-sm text-gray-500">_all</code> and css class/data-attribute to target multiple iterations of the same element:
+      <%= code_decorate('ruby') do %>
+
+      # or newer
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.update_all(
+          "[data-message-id='#{@message.id}']",  # Data attribute selector. Updates ALL elements matching this selector
+          partial: "level_twos/message",
+          locals: { message: @message }
+        )
+      end
+      <% end %>
+    </li>
+  </ul>
+</section>
+
+<section id="limitations" class="mt-16">
+  <h2 class="font-bold uppercase">Limitations</h2>
+  <ul class="list-disc space-y-1">
+    <li>Default rails configuration is limited to 8 actions(append, prepend, replace, update, remove, before, after, refresh). More on this inside level 3.</li>
+  </ul>
+</section>
+
+
+<section id="howto" class="mt-16">
+  <h2 class="font-bold uppercase">Elements</h2>
+
+  <ol class="list-decimal space-y-8">
+    <li>
+      <h3>Controller</h3>
+      <%= code_decorate('ruby') do %>
+          class UsersController < ApplicationController
+
+            # NOTE: in recent versions, Rails does it automatically
+            layout -> { turbo_frame_request? ? false : 'web_app/subscription' }
+
+            def create
+              respond_to do |format|
+                format.turbo_stream do
+                  render turbo_stream: [...]
+                end
+                format.html{ ... }
+              end
+            end
+
+          end
+        <% end %>
+    </li>
+
+    <li>
+      <h3>View</h3>
+      <%= code_decorate('erb') do %>
+        <!-- a turbo frame wrapping the area expected to be swapped with fresh content -->
+        <%%= turbo_frame :wrapper do %>
+          ...
+        <%% end %>
+
+        <!-- a clickable element generating a turbo request -->
+        <%%= form_with url: create_url, method: :post do |form| %>
+          <%%= form.text_field :body %>
+          <%%= form.submit "Create" %>
+        <%% end %>
+      <% end %>
+    </li>
+
+    <li>
+      <h3>Layout</h3>
+      <%= code_decorate('erb') do %>
+
+        <!DOCTYPE html>
+        <html class="h-full text-primary overflow-hidden lg:overflow-auto font-sans" lang="<%= I18n.locale %>">
+        <head>
+          ...
+          <%%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+        </head>
+        ...
+      <% end %>
+    </li>
+  </ol>
+</section>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html class="h-full text-primary overflow-hidden lg:overflow-auto font-sans" lang="<%= I18n.locale %>">
+<head>
+  <title><%= content_for(:title) || "Cashbee" %></title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+  <%= yield :head %>
+
+  <!--  <link rel="icon" href="/web_app/icon.png" type="image/png">-->
+  <!--  <link rel="apple-touch-icon" href="/web_app/icon.png">-->
+  <%#= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag :tailwind, "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+</head>
+
+<%= tag.body id: [controller_name, action_name].join("-"),
+  class: "m-0 p-0 h-screen flex flex-col antialiased",
+  data: { controller: "drawer" } do %>
+
+  <%= debugger_div %>
+
+  <%= render partial: "layouts/nav" %>
+  <%= render partial: "layouts/drawer", locals: { content: nil } %>
+
+  <div class="flex-1 flex flex-col md:flex-row md:justify-center">
+      <aside class="max-md:hidden h-main max-h-main w-full md:w-1/2 p-6 pb-24 overflow-y-scroll bg-gray-200">
+        <%= yield(:example_1) if content_for?(:example_1) %>
+        <%= yield(:example_2) if content_for?(:example_2) %>
+      </aside>
+
+
+    <%= content_tag :main, class: "h-main max-h-main grid-main-right-wrapper md:w-1/2 overflow-y-auto flex flex-col items-start pb-24" do %>
+
+      <%= turbo_frame_tag :main_wrapper, class: "w-full px-4" do %>
+        <%= yield %>
+      <% end %>
+
+    <% end %>
+  </div>
+
+  <%= render(partial: 'layouts/drawer_slot') %>
+<% end %>
+
+</html>

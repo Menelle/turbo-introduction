@@ -1,0 +1,57 @@
+@theme {
+  --nav-height: 80px;
+  --main-height: calc(100vh - var(--nav-height));
+}
+
+@utility h-main {
+  @apply h-(--main-height);
+}
+
+@utility h-nav-main {
+  @apply h-(--nav-height);
+}
+
+@utility max-w-grid {
+  @apply max-w-(--grid-wrapper);
+}
+
+@utility max-w-grid-1/2 {
+  @apply max-w-(--grid-half-wrapper);
+}
+
+@utility max-w-grid-minus-drawer {
+  @apply max-w-(--grid-minus-drawer-wrapper);
+}
+
+@utility h-nav-main {
+  @apply h-(--nav-height);
+}
+
+@layer components {
+  .nav-main {
+    @apply w-full h-nav-main flex items-center justify-between;
+      /* [&>ol>li]:gap-2 [&>ol>li:last-item]:align-right; */
+  }
+
+  .grid-main-wrapper {
+    @apply flex flex-col justify-start content-center w-full px-4;
+    @apply md:px-6;
+    @apply lg:px-8;
+    @apply xl:px-16;
+    @apply 2xl:px-32;
+  }
+
+  .grid-main-right-wrapper {
+    @apply w-full px-4;
+    @apply md:px-5;
+    @apply lg:pl-6 lg:pr-8;
+    @apply xl:pl-6 xl:pr-16;
+    @apply 2xl:pl-6 2xl:pr-32;
+  }
+
+  .grid-main-half {
+    @apply w-full max-w-grid-1/2 grid grid-cols-2 gap-4;
+    @apply md:grid-cols-3 md:gap-5;
+    @apply lg:grid-cols-6 lg:gap-6;
+  }
+}

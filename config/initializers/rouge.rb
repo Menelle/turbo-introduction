@@ -1,0 +1,15 @@
+# config/initializers/rouge_highlighter.rb
+module RougeHighlighter
+  class Highlight
+    def initialize
+      @formatter = Rouge::Formatters::HTML.new(css_class: "code")
+      @lexer = Rouge::Lexers::Shell.new
+    end
+
+    def render(source)
+      @formatter.format(@lexer.lex(source))
+    end
+  end
+
+  ::HighlightSource = Highlight.new
+end

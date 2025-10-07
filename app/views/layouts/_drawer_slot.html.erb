@@ -1,0 +1,13 @@
+<!-- Drawer:wrapper -->
+<%= content_tag :aside, id: "drawer-toggle",
+  class: "bg-white min-h-lvh fixed inset-y-0 -right-full z-[99] w-full overflow-y-auto sm:max-w-2xl transition-[right] duration-100 ease-in-out",
+  data: { drawer_target: "toggleDrawer" } do %>
+
+  <!-- Drawer:content -->
+  <%= turbo_frame_tag :drawer_wrapper do %>
+    <%= drawer(self) { yield } %>
+  <% end %>
+<% end %>
+
+<!-- Drawer:backdrop -->
+<%= tag.div nil, data: { drawer_target: "toggleBackdrop" }, class: "hidden fixed inset-0 z-[98] bg-black/25" %>

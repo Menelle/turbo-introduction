@@ -1,0 +1,51 @@
+<section>
+  <h2 class="font-bold uppercase">Exemple 1</h2>
+  <small class="uppercase">Outside wrapper&nbsp;<%= SecureRandom.hex(4)%></small>
+
+  <%= turbo_frame_tag :levels_wrapper, class: "block min-h-[100px] w-full bg-yellow-100 p-2 mt-4" do %>
+    <%= render partial: "field_number" %>
+  <% end %>
+
+  <div class="text-sm mt-4">
+    <details>
+      <summary>Show Files used for this example</summary>
+
+      <div class="w-full">
+        <%= code_decorate('erb') do %>
+          <%%# View: app/views/level_ones/_example_1.html.erb %>
+
+          <!-- A wrapper delimiting the zone expected to be updated with fresh content: -->
+          <%%= turbo_frame_tag :levels_wrapper %>
+            <!--  A turbo link encapsulated inside that wrapper: -->
+            <%%= link_to "Change your mind?", example_1_url %>
+          <%% end %>
+
+        <% end %><br />
+
+        <%= code_decorate('ruby') do %>
+          # Controller: app/controllers/level_ones_controller.rb#example_1
+
+          class LevelOnesController < ApplicationController
+            ...
+            # A controller#action accepting turbo requests
+            def example_1
+              @id = params[:id]
+            end
+          end
+        <% end %><br />
+
+
+        <%= code_decorate('erb') do %>
+          <%%# View: app/views/level_ones/example_1.html.erb %>
+
+          <!-- A turbo frame tag inside a view associated to the above action -->
+          <%%= turbo_frame_tag :levels_wrapper do %>
+            ...
+          <%% end %>
+        <% end %>
+      </div>
+
+    </details>
+
+  </div>
+</section>

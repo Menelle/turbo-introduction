@@ -1,0 +1,151 @@
+<% content_for :title, "Level 3: Turbo streams - Advanced" %>
+<% content_for(:example_1){ render partial: 'level_threes/example_1' } %>
+<% content_for(:example_2){ render partial: 'level_threes/example_2' } %>
+
+<section id="head" class="mt-8">
+  <h1 class="text-2xl">Level 3: Turbo streams - Advanced</h1>
+
+  <p class="mt-8">
+    Beyond the 8 default Turbo Stream actions, Ruby on Rails allows us to define custom actions tailored to our application's specific requirements. For example, we may want to 'open_drawer' or 'update_counter'.
+    This chapter demonstrates how to implement server-sent custom Turbo Stream actions and leverage them with Stimulus controllers, creating a powerful bridge between Ruby on Rails and Stimulus controllers.
+  </p>
+</section>
+
+<section id="gotchas" class="mt-16">
+  <h2 class="font-bold uppercase">Gotchas</h2>
+  <ul class="list-disc space-y-1">
+    <li>Use targets (plural) with css classes on turbo frame elements to targets multiple turbo frames</li>
+    <li>Use tailwind/safe_list.txt file to ensure tailwind compilation of all classes set dynamically inside Stimulus</li>
+    <li>Pass view context if you use view helpers with render</li>
+  </ul>
+</section>
+
+<section id="limitations" class="mt-16">
+  <h2 class="font-bold uppercase">Limitations</h2>
+  <ul class="list-disc space-y-1">
+    <li>Boilerplate. Limit usage to specifics</li>
+  </ul>
+</section>
+
+<section id="usages" class="mt-16">
+  <h2 class="font-bold uppercase">Usages</h2>
+  <ul class="list-disc space-y-1">
+    <li>Update a specific/reusable html tree (modal, drawer)</li>
+    <li>Update counters</li>
+    <li>Toast/Flash</li>
+    <li>Onboarding tiles</li>
+  </ul>
+</section>
+
+<section id="howto" class="mt-16">
+  <h2 class="font-bold uppercase">Elements</h2>
+
+  <ol class="list-decimal space-y-8">
+    <li>
+      <h3>Rails: Turbo Stream tags builders</h3>
+      <%= code_decorate('ruby') do %>
+
+        module TurboStreams
+          module DrawerHelper
+            def drawer_open(controller: nil, target: "drawer-toggle", timeout: 0, **attributes)
+              turbo_stream_action_tag(:drawer_open, controller: controller, target: target, timeout: timeout, **attributes)
+            end
+            ...
+          end
+        end
+
+        Turbo::Streams::TagBuilder.prepend(TurboStreams::DrawerHelper)
+
+      <% end %>
+    </li>
+
+    <li>
+      <h3>Turbo: actions allocation</h3>
+      <%= code_decorate('js') do %>
+        import { Turbo } from "@hotwired/turbo-rails";
+        Turbo.StreamActions.drawer_open = createDrawerAction("open", 0);
+      <% end %>
+    </li>
+
+    <li>
+      <h3>Stimulus: event listeners</h3>
+      <%= code_decorate('js') do %>
+        export default class extends Controller {
+          static targets = ["toggleDrawer", "toggleBackdrop"];
+
+          static values = {
+            open: { type: Boolean, default: false },
+          };
+
+          connect() {
+            this.setupEventListeners();
+          }
+
+          setupEventListeners() {
+            this.element.addEventListener("drawer:open", (event) => {
+              const config = this.extractConfigFromCustomEvent(event);
+              this.performOpen(config);
+            });
+          }
+
+          ...
+        }
+
+      <% end %>
+
+    </li>
+
+
+    <li>
+      <h3>Controller: use custom actions via helpers</h3>
+      <%= code_decorate('ruby') do %>
+          class User < ApplicationRecord
+
+            # NOTE: in recent versions, Rails does it automatically
+            # layout -> { turbo_frame_request? ? false : 'col_1_1' }
+
+            def create
+              render turbo_stream: [
+              # animate drawer
+              turbo_stream.drawer_open(target: "drawer-toggle"),
+              ...
+            ]
+            end
+
+          end
+        <% end %>
+    </li>
+
+    <li>
+      <h3>View</h3>
+      <%= code_decorate('erb') do %>
+        <!-- a wrapper with a class delimiting the zone expected to be updated with fresh content -->
+        <%%= turbo_frame :wrapper, class: "wrapper" do %>
+          ...
+        <%% end %>
+        <%%= turbo_frame :wrapper, class: "wrapper" do %>
+          ...
+        <%%% end %>
+
+        <!-- a clickable element generating a turbo request -->
+        <%%%= button_to level_threes_url, class: "bg-yellow-400 px-3 py-2 rounded-sm" do %>
+          Open Drawer
+        <%%% end %>
+      <% end %>
+    </li>
+
+    <li>
+      <h3>Layout</h3>
+      <%= code_decorate('erb') do %>
+
+        <!DOCTYPE html>
+        <html class="h-full text-primary overflow-hidden lg:overflow-auto font-sans" lang="<%= I18n.locale %>">
+        <head>
+          ...
+          <%%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+        </head>
+        ...
+      <% end %>
+    </li>
+  </ol>
+</section>
